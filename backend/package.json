@@ -1,5 +1,25 @@
 {
   "dependencies": {
-    "express": "^5.1.0"
-  }
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "mysql2": "^3.14.2",
+    "sequelize": "^6.37.7"
+  },
+  "name": "SistemaDeRestaurante",
+  "version": "1.0.0",
+  "main": "src/app.js",
+  "directories": {
+    "test": "tests"
+  },
+  "type": "module",
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "scripts": {
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
 }
