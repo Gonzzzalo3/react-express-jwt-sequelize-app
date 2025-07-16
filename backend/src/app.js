@@ -2,11 +2,16 @@ import { connection } from "./config/db.js";
 import express from "express";
 import dotenv from "dotenv";
 import { User, MenuItem, Order, OrderItem } from "./models/index.js";
+import authRoutes from "./routes/auth.routes.js";
+import menuRoutes from "./routes/menu_items.routes.js";
 
+dotenv.config();
 const app = express();
 const PORT = process.env.PORT;
 
 app.use(express.json());
+app.use("/auth", authRoutes);
+app.use("/menu_items", menuRoutes);
 
 (async () => {
   try {
@@ -18,8 +23,6 @@ app.use(express.json());
     //inicializar el servidor
     await app.listen(PORT);
     console.log("Servidor escuchando en el puerto: " + PORT);
-
-    console.log("Plato creado")
 
   } catch (error) {
     console.log("Ocurrió un error: " + error.message);

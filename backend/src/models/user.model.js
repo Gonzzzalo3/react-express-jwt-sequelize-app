@@ -13,6 +13,15 @@ const User = connection.define(
       type: DataTypes.STRING(100),
       allowNull: false,
     },
+    last_name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    username: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
     email: {
       type: DataTypes.STRING(150),
       allowNull: false,
@@ -20,6 +29,14 @@ const User = connection.define(
     },
     password_hash: {
       type: DataTypes.STRING(255),
+      allowNull: false,
+    },
+    gender: {
+      type: DataTypes.ENUM("Masculino", "Femenino", "Otro"),
+      allowNull: false,
+    },
+    birthdate: {
+      type: DataTypes.DATEONLY,
       allowNull: false,
     },
     role: {
@@ -40,6 +57,14 @@ const User = connection.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    verification_code: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    is_verified: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    }
   },
   {
     tableName: "users",
