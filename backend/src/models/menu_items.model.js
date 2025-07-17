@@ -42,6 +42,7 @@ const MenuItem = connection.define(
     categoryId: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      field: "categoryId",
     },
   },
   {

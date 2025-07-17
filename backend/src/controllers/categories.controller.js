@@ -7,6 +7,6 @@ export async function getAllCategories(req, res) {
         return res.status(200).json(categ);
     } catch (error) {
         console.error("Error: " + error.message);
-        res.status(500).json("Error interno del servidor");
+        res.status(500).json({error: "Error interno del servidor"});
     } 
 }
