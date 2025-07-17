@@ -1,7 +1,7 @@
 import { connection } from "./config/db.js";
 import express from "express";
 import dotenv from "dotenv";
-import { User, MenuItem, Order, OrderItem } from "./models/index.js";
+import { User, MenuItem, Order, OrderItem, Category } from "./models/index.js";
 import authRoutes from "./routes/auth.routes.js";
 import menuRoutes from "./routes/menu_items.routes.js";
 

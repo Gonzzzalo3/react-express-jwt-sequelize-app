@@ -1,5 +1,5 @@
 import { DataTypes, Sequelize } from "sequelize";
-import { connection } from "../config/db";
+import { connection } from "../config/db.js";
 
 const Category = connection.define("Category", {
   id: {

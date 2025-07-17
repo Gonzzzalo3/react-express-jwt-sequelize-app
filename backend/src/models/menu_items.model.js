@@ -39,6 +39,10 @@ const MenuItem = connection.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    categoryId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
   },
   {
     tableName: "menu_items",
