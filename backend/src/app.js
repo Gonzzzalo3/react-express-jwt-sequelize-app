@@ -4,8 +4,9 @@ import dotenv from "dotenv";
 import { User, MenuItem, Order, OrderItem, Category } from "./models/index.js";
 import authRoutes from "./routes/auth.routes.js";
 import menuRoutes from "./routes/menu_items.routes.js";
-import userRoutes from "./routes/user.routes.js"
-import categoryRoutes from "./routes/categories.routes.js"
+import userRoutes from "./routes/user.routes.js";
+import categoryRoutes from "./routes/categories.routes.js";
+import orderRoutes from "./routes/orders.routes.js";
 
 dotenv.config();
 const app = express();
@@ -16,6 +17,7 @@ app.use("/auth", authRoutes);
 app.use("/menu_items", menuRoutes);
 app.use("/user", userRoutes);
 app.use("/categories", categoryRoutes);
+app.use("/orders", orderRoutes);
 
 (async () => {
   try {

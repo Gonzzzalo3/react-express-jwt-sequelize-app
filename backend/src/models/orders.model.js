@@ -1,54 +1,56 @@
-import { DataTypes } from 'sequelize';
-import { connection } from '../config/db.js';
+import { DataTypes } from "sequelize";
+import { connection } from "../config/db.js";
 
 const Order = connection.define(
-  'Order',
+  "Order",
   {
     id: {
       type: DataTypes.INTEGER,
       primaryKey: true,
-      autoIncrement: true
+      autoIncrement: true,
     },
     user_id: {
       type: DataTypes.INTEGER,
-      allowNull: false
+      allowNull: false,
     },
     status: {
       type: DataTypes.ENUM(
-        'pendiente',
-        'confirmado',
-        'en_preparacion',
-        'en_entrega',
-        'entregado'
+        "pendiente",
+        "entregado",
+        "cancelado"
       ),
       allowNull: false,
-      defaultValue: 'pendiente'
+      defaultValue: "pendiente",
     },
     total: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
-      validate: { min: 0 }
+      validate: { min: 0 },
     },
     delivery_address: {
       type: DataTypes.TEXT,
-      allowNull: false
+      allowNull: false,
     },
     payment_method: {
-      type: DataTypes.ENUM('efectivo', 'tarjeta', 'yape'),
-      allowNull: false
+      type: DataTypes.ENUM("efectivo", "tarjeta", "yape"),
+      allowNull: false,
     },
     created_at: {
       type: DataTypes.DATE,
-      allowNull: false
+      allowNull: true,
     },
     updated_at: {
       type: DataTypes.DATE,
-      allowNull: false
-    }
+      allowNull: true,
+    },
+    additional_details: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
   },
   {
-    tableName: 'orders',
-    timestamps: false
+    tableName: "orders",
+    timestamps: false,
   }
 );
 
