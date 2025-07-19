@@ -14,7 +14,7 @@ const PORT = process.env.PORT;
 
 app.use(express.json());
 app.use("/auth", authRoutes);
-app.use("/menu_items", menuRoutes);
+app.use("/menu-items", menuRoutes);
 app.use("/user", userRoutes);
 app.use("/categories", categoryRoutes);
 app.use("/orders", orderRoutes);
