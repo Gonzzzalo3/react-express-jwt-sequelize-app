@@ -64,7 +64,16 @@ const User = connection.define(
     is_verified: {
       type: DataTypes.BOOLEAN,
       defaultValue: false,
-    }
+    },
+    password_reset_code: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+
+    reset_code_expires: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     tableName: "users",
