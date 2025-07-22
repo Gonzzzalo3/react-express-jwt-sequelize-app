@@ -10,4 +10,4 @@ function PasswordRecoveryLink({ className = "" }) {
   );
 }
 
-export default PasswordRecoveryLink;
+export default PasswordRecoveryLink

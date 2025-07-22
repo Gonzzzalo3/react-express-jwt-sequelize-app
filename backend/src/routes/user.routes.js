@@ -6,8 +6,8 @@ import requireVerification from "../middlewares/isVerfied.js";
 const router = Router();
 
 router.get("/profile", verifyToken, requireVerification ,getUser);
-router.put("/editProfile", verifyToken, requireVerification, editUser);
-router.delete("/deleteAccount", verifyToken, requireVerification, deleteUser);
-router.put("/changePassword", verifyToken, requireVerification, changePassword);
+router.put("/edit-profile", verifyToken, requireVerification, editUser);
+router.delete("/delete-account", verifyToken, requireVerification, deleteUser);
+router.put("/change-password", verifyToken, requireVerification, changePassword);
 
 export default router;
