@@ -2,8 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import LoginPage from "./pages/auth/Login";
 import RegisterPage from "./pages/auth/Register";
 import RegisterSuccessPage from "./pages/auth/RegisterSuccess";
-import RenewPassPage from "./pages/auth/RenewPass";
-import RenewPassSuccessPage from "./pages/auth/RenewPassSuccess";
+import ForgotPass from "./pages/auth/ForgotPass";
 import VerificationPage from "./pages/auth/Verification";
 import CartPage from "./pages/cart/cart";
 import CartFormPage from "./pages/cart/cartForm";
@@ -21,12 +20,8 @@ function App() {
         {/* Auth */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/registerSuccess" element={<RegisterSuccessPage />} />
-        <Route path="/renew-password" element={<RenewPassPage />} />
-        <Route
-          path="/renew-password/success"
-          element={<RenewPassSuccessPage />}
-        />
+        <Route path="/register-success" element={<RegisterSuccessPage />} />
+        <Route path="/forgot-password" element={<ForgotPass />} />
         <Route path="/verification" element={<VerificationPage />} />
 
         {/* Home */}

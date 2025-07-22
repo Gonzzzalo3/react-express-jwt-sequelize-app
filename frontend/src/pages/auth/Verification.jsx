@@ -1,7 +1,7 @@
 import AuthHeader from "../../components/auth/AuthHeader.jsx";
-import RegisterForm from "../../components/forms/RegisterForm.jsx";
+import VerificationForm from "../../components/forms/verificationForm.jsx";
 
-function RegisterPage() {
+function VerificationPage() {
   return (
     <main
       className="min-h-screen flex items-center justify-center bg-orange-50 dark:bg-gray-900 pt-[125px]"
@@ -9,10 +9,10 @@ function RegisterPage() {
     >
       <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded shadow px-6 pt-6 pb-6 space-y-10">
         <AuthHeader />
-        <RegisterForm/>
+        <VerificationForm/>
       </div>
     </main>
   );
 }
 
-export default RegisterPage;
+export default VerificationPage;
