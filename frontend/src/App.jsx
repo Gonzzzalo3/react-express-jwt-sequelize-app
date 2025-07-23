@@ -11,7 +11,7 @@ import HistoryPage from "./pages/history/history";
 import HistoryDetailPage from "./pages/history/historyDetail";
 import HomePage from "./pages/home/Home";
 import MenuItemDetailPage from "./pages/home/menuItemDetail";
-import notFoundPage from "./pages/notFound";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
   return (
@@ -40,7 +40,7 @@ function App() {
         <Route path="/history/:id" element={<HistoryDetailPage />} />
 
         {/* Página no encontrada */}
-        <Route path="*" element={<notFoundPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>
   );

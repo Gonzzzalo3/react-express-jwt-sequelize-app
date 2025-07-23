@@ -1,8 +1,8 @@
-function notFoundPage(){
+function NotFoundPage(){
 
     return (<div>
         <h1>Texto de página</h1>
     </div>);
 }
 
-export default notFoundPage;
+export default NotFoundPage;
