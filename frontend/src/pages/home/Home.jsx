@@ -1,7 +1,11 @@
+import DishList from "../../components/auth/Dishes/DishList";
+import HomeHeader from "../../components/HomeHeader/HomeHeader";
+
 function homePage(){
 
     return (<div>
-        <h1>Texto de página</h1>
+        <HomeHeader/>
+        <DishList/>
     </div>);
 }
 
