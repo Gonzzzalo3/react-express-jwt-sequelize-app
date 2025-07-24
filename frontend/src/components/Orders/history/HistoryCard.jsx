@@ -1,8 +1,8 @@
-import OrderID from "./OrderID";
 import OrderStatus from "./OrderStatus";
 import OrderTotal from "./OrderTotal";
 import OrderDate from "./OrderDate";
 import ViewDetailsButton from "./ViewDetailsButton";
+import OrderID from "./orderID";
 
 function HistoryCard({ order }) {
   return (
