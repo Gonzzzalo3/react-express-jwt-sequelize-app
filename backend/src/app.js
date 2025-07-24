@@ -1,16 +1,21 @@
 import { connection } from "./config/db.js";
 import express from "express";
 import dotenv from "dotenv";
-import { User, MenuItem, Order, OrderItem, Category } from "./models/index.js";
 import authRoutes from "./routes/auth.routes.js";
 import menuRoutes from "./routes/menu_items.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import categoryRoutes from "./routes/categories.routes.js";
 import orderRoutes from "./routes/orders.routes.js";
+import cors from "cors";
 
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT;
+
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true 
+}));
 
 app.use(express.json());
 app.use("/auth", authRoutes);

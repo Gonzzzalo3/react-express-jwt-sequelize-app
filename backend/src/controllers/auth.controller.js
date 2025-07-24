@@ -148,6 +148,8 @@ export async function loginUser(req, res) {
       expiresIn: "1d",
     });
 
+    console.log("Sesión iniciada");
+
     return res.status(200).json({
       id: userValidation.id,
       username: userValidation.username,
@@ -157,7 +159,7 @@ export async function loginUser(req, res) {
       message: "Login exitoso...",
     });
   } catch (error) {
-    console.log("Se produjo un error: " + error.message);
+    console.error("Se produjo un error: " + error.message);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
 }
