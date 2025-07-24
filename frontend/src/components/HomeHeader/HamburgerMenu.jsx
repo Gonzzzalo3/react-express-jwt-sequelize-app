@@ -55,7 +55,7 @@ function HamburgerMenu() {
             <div className="flex flex-col gap-6">
               <div>
                 <a
-                  href="/historial"
+                  href="/history"
                   className="text-2xl font-bold hover:underline tracking-wide"
                 >
                   Historial
