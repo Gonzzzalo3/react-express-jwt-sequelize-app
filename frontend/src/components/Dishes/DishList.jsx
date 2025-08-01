@@ -23,16 +23,26 @@ function DishList() {
   if (error) return <p className="text-red-500 text-center p-6">{error}</p>;
 
   return (
-    <section className="flex flex-wrap gap-6 justify-center p-6">
-      {dishes.map((dish) => (
-        <DishCard
-          key={dish.id}
-          id={dish.id}
-          title={dish.name} // ← usamos name como título
-          description={dish.description}
-          image={dish.image_url}
-        />
-      ))}
+    <section className="p-6 space-y-6">
+      <h2 className="text-2xl font-bold text-center text-orange-700 dark:text-orange-400">
+        Menú general
+      </h2>
+
+      <div className="flex flex-wrap gap-6 justify-center">
+        {dishes.length === 0 ? (
+          <p className="text-gray-400">No hay platos disponibles.</p>
+        ) : (
+          dishes.map((dish) => (
+            <DishCard
+              key={dish.id}
+              id={dish.id}
+              title={dish.name}
+              description={dish.description}
+              image={dish.image_url}
+            />
+          ))
+        )}
+      </div>
     </section>
   );
 }

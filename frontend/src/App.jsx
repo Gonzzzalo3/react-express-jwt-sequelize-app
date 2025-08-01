@@ -11,6 +11,7 @@ import HistoryPage from "./pages/history/history";
 import HistoryDetailPage from "./pages/history/historyDetail";
 import HomePage from "./pages/home/Home";
 import MenuItemDetailPage from "./pages/home/menuItemDetail";
+import MenuByCategoriesPage from "./pages/home/MenuItemByCategory";
 import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         {/* Home */}
         <Route path="/" element={<HomePage />} />
         <Route path="/menu/:id" element={<MenuItemDetailPage />} />
+        <Route path="/menu/category/:name" element={<MenuByCategoriesPage />} />
 
         {/* Cart */}
         <Route path="/cart" element={<CartPage />} />

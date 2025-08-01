@@ -9,5 +9,5 @@ export const getMenuItemDetail = async (id) => {
 }
 
 export const getMenuByCategory = async (name) => {
-    return await axiosInstance.get(`/menu/category/${name}`)
+    return await axiosInstance.get(`menu-items/menu/category/${name}`)
 }

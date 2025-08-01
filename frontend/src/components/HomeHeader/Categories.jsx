@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { getAllCategories } from "../../services/categoriesService";
+import { useNavigate } from "react-router-dom";
 
 function Categories() {
   const [categories, setCategories] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchCategories() {
@@ -18,13 +20,18 @@ function Categories() {
     fetchCategories();
   }, []);
 
+  const handleClick = (cat) => {
+    setSelectedId(cat.id);
+    navigate(`/menu/category/${encodeURIComponent(cat.name)}`);
+  };
+
   return (
     <div className="w-full bg-[#FBCBAA] dark:bg-[#FFB78C] py-3 shadow-md">
       <div className="max-w-4xl mx-auto flex justify-center gap-4 flex-wrap">
         {categories.map((cat) => (
           <button
             key={cat.id}
-            onClick={() => setSelectedId(cat.id)}
+            onClick={() => handleClick(cat)}
             className={`text-sm font-medium px-4 py-2 rounded-full shadow-sm transition cursor-pointer
               ${
                 selectedId === cat.id
@@ -39,5 +46,4 @@ function Categories() {
     </div>
   );
 }
-
 export default Categories;
