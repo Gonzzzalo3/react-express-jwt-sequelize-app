@@ -1,4 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+  getProfile,
+  updateProfile,
+  changePassword,
+  deleteAccount,
+} from "../../services/userService";
+
 import HomeHeader from "../../components/HomeHeader/HomeHeader";
 import ProfileOverview from "../../components/user/ProfileOverview";
 import InfoGrid from "../../components/user/InfoGrid";
@@ -6,30 +13,79 @@ import EditFieldModal from "../../components/user/EditFieldModal";
 import ChangePasswordModal from "../../components/user/ChangePasswordModal";
 import DeleteAccountSection from "../../components/user/DeleteAccountSection";
 
-// Simulación del user recibido de GET /api/user
-const initialUser = {
-  id: 42,
-  name: "Juan",
-  last_name: "Pérez",
-  username: "juanp",
-  email: "juan@example.com",
-  gender: "Masculino",
-  birthdate: "2004-10-15",
-  role: "cliente",
-  account_status: "activo",
-  created_at: "2023-01-12T10:30:00Z",
-  updated_at: "2024-05-20T14:20:00Z",
-};
-
 function ConfigurationPage() {
-  const [user, setUser] = useState(initialUser);
+  const [user, setUser] = useState(null);
   const [editingField, setEditingField] = useState(null);
   const [showPwd, setShowPwd] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const handleSaveField = (field, value) => {
-    setUser((u) => ({ ...u, [field]: value }));
-    setEditingField(null);
+  // 🔄 Obtener datos reales del usuario
+  useEffect(() => {
+    getProfile()
+      .then(({ data }) => setUser(data))
+      .catch((err) => {
+        console.error("Error al cargar perfil:", err);
+        setError("No se pudo cargar el perfil.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  // 🧩 Guardar campo editado
+  const handleSaveField = async (field, value) => {
+    try {
+      const updatedFields = { [field]: value };
+      const res = await updateProfile(updatedFields);
+      setUser(res.data.user);
+      setEditingField(null);
+    } catch (err) {
+      console.error("Error al actualizar campo:", err);
+      alert("No se pudo guardar el cambio.");
+    }
   };
+
+  // 🔐 Cambiar contraseña
+  const handlePasswordChange = async (currentPassword, newPassword) => {
+    try {
+      await changePassword(currentPassword, newPassword);
+      setShowPwd(false);
+      alert("Contraseña actualizada correctamente.");
+    } catch (err) {
+      console.error("Error al cambiar contraseña:", err);
+      alert(err.response?.data?.error || "No se pudo cambiar la contraseña.");
+    }
+  };
+
+  // 🗑️ Eliminar cuenta
+  const handleDeleteAccount = async () => {
+    if (!confirm("¿Estás seguro de que querés eliminar tu cuenta?")) return;
+    try {
+      await deleteAccount();
+      alert("Cuenta eliminada correctamente.");
+      // Redirigir al login o home
+    } catch (err) {
+      console.error("Error al eliminar cuenta:", err);
+      alert("No se pudo eliminar la cuenta.");
+    }
+  };
+
+  // 🌀 Loading
+  if (loading) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-black text-white">
+        <p className="text-gray-400">Cargando perfil…</p>
+      </main>
+    );
+  }
+
+  // ❌ Error
+  if (error || !user) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-black text-white">
+        <p className="text-red-500">{error || "Error al cargar datos."}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-black text-white flex flex-col">
@@ -51,7 +107,7 @@ function ConfigurationPage() {
 
         {/* ► Sección Eliminar cuenta */}
         <section>
-          <DeleteAccountSection />
+          <DeleteAccountSection onDelete={handleDeleteAccount} />
         </section>
 
         {/* ► Modales */}
@@ -67,10 +123,7 @@ function ConfigurationPage() {
         {showPwd && (
           <ChangePasswordModal
             onCancel={() => setShowPwd(false)}
-            onSuccess={() => {
-              setShowPwd(false);
-              alert("Contraseña actualizada (simulado)");
-            }}
+            onSuccess={handlePasswordChange}
           />
         )}
       </div>

@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 
 function verifyToken(req, res, next) {
+
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -13,9 +14,13 @@ function verifyToken(req, res, next) {
     const decoded = jwt.verify(token, process.env.SECRET);
     req.user = decoded;
     next();
-    
   } catch (error) {
-    console.error("Error al verificar token:", error.message);
+    console.error(
+      "Error al verificar token:",
+      error.name,
+      "-",
+      error.message 
+    );
     return res.status(403).json({ error: "Token inválido o expirado" });
   }
 }

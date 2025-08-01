@@ -14,11 +14,7 @@ const Order = connection.define(
       allowNull: false,
     },
     status: {
-      type: DataTypes.ENUM(
-        "pendiente",
-        "entregado",
-        "cancelado"
-      ),
+      type: DataTypes.ENUM("pendiente", "entregado", "cancelado"),
       allowNull: false,
       defaultValue: "pendiente",
     },
@@ -26,6 +22,10 @@ const Order = connection.define(
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
       validate: { min: 0 },
+      get() {
+        const raw = this.getDataValue("total");
+        return raw === null ? null : parseFloat(raw);
+      },
     },
     delivery_address: {
       type: DataTypes.TEXT,

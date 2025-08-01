@@ -1,39 +1,36 @@
 import DishCard from "./DishCard";
-
-const dishes = [
-  {
-    id: 1,
-    title: "Ceviche Clásico",
-    description: "Pescado fresco marinado en jugo de limón con cebolla y ají.",
-    image:
-      "https://www.feastingathome.com/wp-content/uploads/2015/04/Ceviche-11.jpg",
-  },
-  {
-    id: 2,
-    title: "Lomo Saltado",
-    description: "Carne salteada con papas, tomate y arroz.",
-    image:
-      "https://bing.com/th?id=OSK.57b608ba8f22866528b6a9d6bd1fece8",
-  },
-  {
-    id: 3,
-    title: "Ají de Gallina",
-    description: "Guiso cremoso   de pollo con ají amarillo y pan.",
-    image:
-      "https://bing.com/th?id=OSK.9a00536c3324a7c0cdd3b249b8b15e11",
-  },
-];
+import { getMenuItems } from "../../services/menuService";
+import { useEffect, useState } from "react";
 
 function DishList() {
+  const [dishes, setDishes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getMenuItems()
+      .then((res) => {
+        setDishes(res.data);
+      })
+      .catch((error) => {
+        console.error("Error al cargar menú:", error);
+        setError("No se pudo cargar el menú");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p className="text-center p-6">Cargando menú…</p>;
+  if (error) return <p className="text-red-500 text-center p-6">{error}</p>;
+
   return (
     <section className="flex flex-wrap gap-6 justify-center p-6">
       {dishes.map((dish) => (
         <DishCard
           key={dish.id}
-          id={dish.id}             // ← pasamos id estático
-          title={dish.title}
+          id={dish.id}
+          title={dish.name} // ← usamos name como título
           description={dish.description}
-          image={dish.image}
+          image={dish.image_url}
         />
       ))}
     </section>

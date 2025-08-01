@@ -18,9 +18,9 @@ function LoginPage() {
 
       navigate("/");
 
-    } catch (err) {
+    } catch (error) {
       setError("Credenciales inválidas");
-      console.error("Login error:", err);
+      console.error("Login error:", error);
     }
   };
 

@@ -1,95 +1,124 @@
+import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { getOrderDetails } from "../../services/historyService";
+
+import HomeHeader from "../../components/HomeHeader/HomeHeader";
 import OrderSummaryHeader from "../../components/Orders/historyDetail/OrderSummaryHeader";
 import OrderProductList from "../../components/Orders/historyDetail/OrderProductList";
 import OrderInfoSummaryBox from "../../components/Orders/historyDetail/OrderInfoSummaryBox";
 import Divider from "../../components/Divider/Divider";
-import HomeHeader from "../../components/HomeHeader/HomeHeader";
 
-// Simulación de pedidos existentes
-const mockOrders = [
-  {
-    id: 1923,
-    status: "entregado",
-    created_at: "2025-07-23T14:10:00Z",
-    products: [
-      {
-        id: 1,
-        name: "Ají de Gallina",
-        quantity: 1,
-        price: 24.5,
-        image: "https://source.unsplash.com/100x100/?chicken",
-      },
-      {
-        id: 2,
-        name: "Causa Limeña",
-        quantity: 2,
-        price: 16.5,
-        image: "https://source.unsplash.com/100x100/?causa",
-      },
-    ],
-    address: "Av. La Mar 555",
-    details: "Departamento 302, timbre bajo",
-    payment: {
-      method: "tarjeta",
-      masked: "xxxx.xxxx.xxxx.2302",
-    },
-  },
-  // Podés agregar más pedidos acá
-];
-
-function OrderDetailPage() {
+export default function OrderDetailPage() {
   const { id } = useParams();
-  const orderId = parseInt(id); // Convertimos a número
-  const order = mockOrders.find((o) => o.id === orderId);
+  const orderId = parseInt(id, 10);
 
-  if (!order) {
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!orderId || isNaN(orderId)) {
+      setError({ message: "ID de pedido inválido" });
+      setLoading(false);
+      return;
+    }
+
+    getOrderDetails(orderId)
+      .then(({ data }) => {
+        setOrder(data);
+      })
+      .catch((err) => {
+        setError(err.response?.data || { message: err.message });
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [orderId]);
+
+  if (loading) {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-600 dark:text-gray-300">Cargando pedido…</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="min-h-screen text-center p-6">
+        <h2 className="text-xl font-semibold text-red-600">Error</h2>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          {error.message || "Ocurrió un error."}
+        </p>
+      </main>
+    );
+  }
+
+  if (!order || !Array.isArray(order.items)) {
     return (
       <main className="min-h-screen bg-orange-50 dark:bg-gray-900 p-6 text-center">
-        <h2 className="text-xl font-semibold text-red-600 dark:text-red-400">
+        <h2 className="text-xl font-semibold text-red-600">
           Pedido no encontrado
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-300">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           Verificá que el número de pedido sea correcto.
         </p>
       </main>
     );
   }
 
-  const totalPaid = order.products.reduce(
-    (acc, p) => acc + p.quantity * p.price,
-    0
-  );
+  const products = order.items.map((item) => ({
+    id: item.id,
+    name: item.name || "Producto sin nombre",
+    quantity: item.quantity || 0,
+    price: parseFloat(item.unit_price) || 0,
+    image: item.image_url || "",
+  }));
+
+  const totalPaid = parseFloat(order.total) || 0;
+  const address = order.delivery_address || "Sin dirección";
+  const details = order.additional_details || "";
+  const payment = {
+    method: order.payment_method || "No especificado",
+    masked:
+      order.payment_method === "tarjeta" && order.card_last4
+        ? `xxxx.xxxx.xxxx.${order.card_last4}`
+        : null,
+  };
 
   return (
-  <main className="min-h-screen bg-orange-50 dark:bg-gray-900">
-    <HomeHeader />
+    <main className="min-h-screen bg-orange-50 dark:bg-gray-900">
+      <HomeHeader />
 
-    <div className="max-w-[1100px] mx-auto p-6 space-y-6">
-      <OrderSummaryHeader
-        id={order.id}
-        date={order.created_at}
-        status={order.status}
-      />
-
-      <Divider />
-
-      <div className="mt-6 flex flex-col-reverse md:flex-row gap-10 items-start">
-        <section className="flex-1 space-y-4">
-          <OrderProductList products={order.products} />
-        </section>
-
-        <OrderInfoSummaryBox
-          address={order.address}
-          details={order.details}
-          method={order.payment.method}
-          masked={order.payment.masked}
-          total={totalPaid}
+      <div className="max-w-[1100px] mx-auto p-6 space-y-6">
+        <OrderSummaryHeader
+          id={order.id}
+          date={order.created_at}
+          status={order.status}
         />
+
+        <Divider />
+
+        <div className="mt-6 flex flex-col-reverse md:flex-row gap-10 items-start">
+          <section className="flex-1 space-y-4">
+            {products.length === 0 ? (
+              <p className="text-center text-gray-500 dark:text-gray-400">
+                Este pedido no tiene productos registrados.
+              </p>
+            ) : (
+              <OrderProductList products={products} />
+            )}
+          </section>
+
+          <OrderInfoSummaryBox
+            address={address}
+            details={details}
+            method={payment.method}
+            masked={payment.masked}
+            total={totalPaid}
+          />
+        </div>
       </div>
-    </div>
-  </main>
-);
-
+    </main>
+  );
 }
-
-export default OrderDetailPage;

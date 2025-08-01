@@ -1,23 +1,21 @@
 import HomeHeader from "../../components/HomeHeader/HomeHeader";
 import Divider from "../../components/Divider/Divider";
 import HistoryCard from "../../components/Orders/history/HistoryCard";
-
-const orders = [
-  {
-    id: 1923,
-    status: "entregado",
-    total: 42.9,
-    created_at: "2025-07-20T13:45:00Z",
-  },
-  {
-    id: 1924,
-    status: "pendiente",
-    total: 38.5,
-    created_at: "2025-07-22T09:15:00Z",
-  },
-];
+import { useState, useEffect } from "react";
+import { getAllUserOrders } from "../../services/historyService";
 
 function HistoryPage() {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    getAllUserOrders()
+      .then((res) => setOrders(res.data))
+      .catch((error) => setError(err.response?.data?.message || error.message))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <main className="min-h-screen bg-orange-50 dark:bg-gray-900">
       <HomeHeader />

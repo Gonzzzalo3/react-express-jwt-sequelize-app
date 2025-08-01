@@ -108,7 +108,24 @@ export async function getOrderDetails(req, res) {
       return res.status(404).json({ error: "Orden no encontrada" });
     }
 
-    return res.status(200).json(order);
+    const formattedOrder = {
+      id: order.id,
+      total: parseFloat(order.total),
+      status: order.status,
+      delivery_address: order.delivery_address,
+      payment_method: order.payment_method,
+      additional_details: order.additional_details,
+      created_at: order.created_at,
+      items: order.OrderItems.map((item) => ({
+        id: item.MenuItem?.id,
+        name: item.MenuItem?.name,
+        quantity: item.quantity,
+        unit_price: parseFloat(item.unit_price),
+        image_url: item.MenuItem?.image_url,
+      })),
+    };
+
+    return res.status(200).json(formattedOrder);
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Error interno en el servidor" });
@@ -116,26 +133,24 @@ export async function getOrderDetails(req, res) {
 }
 
 export async function cancelOrder(req, res) {
-    try {
-        const user_id = req.user.id;
-        const { orderId } = req.params;
-        
-        const order = await Order.findOne({
-            where: {id: orderId, user_id}
-        })
+  try {
+    const user_id = req.user.id;
+    const { orderId } = req.params;
 
-        if(!order){
+    const order = await Order.findOne({
+      where: { id: orderId, user_id },
+    });
 
-            return res.status(404).json({error: "Órden no encontrada"})
-        }
-
-        order.status = "cancelado"
-        await order.save();
-
-        return res.status(200).json({message: "Órden cancelada"});
-
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({error: "Error interno en el servidor"});
+    if (!order) {
+      return res.status(404).json({ error: "Órden no encontrada" });
     }
+
+    order.status = "cancelado";
+    await order.save();
+
+    return res.status(200).json({ message: "Órden cancelada" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Error interno en el servidor" });
+  }
 }
