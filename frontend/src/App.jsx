@@ -13,9 +13,11 @@ import HomePage from "./pages/home/Home";
 import MenuItemDetailPage from "./pages/home/menuItemDetail";
 import MenuByCategoriesPage from "./pages/home/MenuItemByCategory";
 import NotFoundPage from "./pages/NotFoundPage";
+import { CartProvider } from "./contexts/CartContext.jsx";
 
 function App() {
   return (
+    <CartProvider>
     <Router>
       <Routes>
         {/* Auth */}
@@ -45,6 +47,7 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>
+    </CartProvider>
   );
 }
 

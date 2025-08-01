@@ -16,13 +16,7 @@ function DishDetailLayout({ dish }) {
       </section>
     );
   }
-
-  const handleAddToCart = () => {
-    console.log("Agregado:", dish.name);
-  };
-
   
-
   return (
     <section className="flex flex-col md:flex-row gap-10 p-6">
       <DishImage src={dish.image_url} alt={dish.name} />
@@ -31,7 +25,7 @@ function DishDetailLayout({ dish }) {
         <DishTitle name={dish.name} />
         <DishDescription text={dish.description} />
         <DishQuantitySelector />
-        <AddToCartButton onClick={handleAddToCart} />
+        <AddToCartButton dish={dish} />
       </div>
     </section>
   );

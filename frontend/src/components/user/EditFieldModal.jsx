@@ -10,12 +10,18 @@ const labels = {
   birthdate: "Birthdate",
 };
 
-function EditFieldModal({ field, value, onCancel, onSave }) {
+function EditFieldModal({ field, value, user, onCancel, onSave }) {
   const [text, setText] = useState(value);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(field, text);
+
+    const updatedUser = {
+      ...user,
+      [field]: text,
+    };
+
+    onSave(updatedUser); // 👈 enviamos todo el perfil actualizado
   };
 
   return (
@@ -28,7 +34,13 @@ function EditFieldModal({ field, value, onCancel, onSave }) {
           Edit {labels[field] || field}
         </h3>
         <input
-          type={field === "email" ? "email" : field === "birthdate" ? "date" : "text"}
+          type={
+            field === "email"
+              ? "email"
+              : field === "birthdate"
+              ? "date"
+              : "text"
+          }
           value={text}
           onChange={(e) => setText(e.target.value)}
           className="w-full px-3 py-2 bg-gray-800 text-white rounded border border-gray-700"

@@ -7,16 +7,37 @@ function ChangePasswordModal({ onCancel, onSuccess }) {
     newPassword: "",
     confirmPassword: "",
   });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
-  const handleChange = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const handleChange = (k, v) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    setError("");
+  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.newPassword !== form.confirmPassword) {
-      alert("Passwords do not match");
+    const { currentPassword, newPassword, confirmPassword } = form;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setError("Todos los campos son obligatorios");
       return;
     }
-    onSuccess();
+    if (newPassword !== confirmPassword) {
+      setError("Las contraseñas no coinciden");
+      return;
+    }
+
+    try {
+      await onSuccess(currentPassword, newPassword);
+      setSuccess(true);
+      setError("");
+      setTimeout(onCancel, 1500);
+    } catch (err) {
+      // Aquí llega el 401 del backend o cualquier otro error
+      const msg = err.response?.data?.error || "Error al cambiar contraseña";
+      setError(msg);
+    }
   };
 
   return (
@@ -26,11 +47,14 @@ function ChangePasswordModal({ onCancel, onSuccess }) {
         onSubmit={handleSubmit}
       >
         <h3 className="text-lg font-semibold text-white">Change Password</h3>
+
         <input
           type="password"
           placeholder="Current password"
           value={form.currentPassword}
-          onChange={(e) => handleChange("currentPassword", e.target.value)}
+          onChange={(e) =>
+            handleChange("currentPassword", e.target.value)
+          }
           className="w-full px-3 py-2 bg-gray-800 text-white rounded border border-gray-700"
         />
         <input
@@ -44,12 +68,30 @@ function ChangePasswordModal({ onCancel, onSuccess }) {
           type="password"
           placeholder="Confirm new password"
           value={form.confirmPassword}
-          onChange={(e) => handleChange("confirmPassword", e.target.value)}
+          onChange={(e) =>
+            handleChange("confirmPassword", e.target.value)
+          }
           className="w-full px-3 py-2 bg-gray-800 text-white rounded border border-gray-700"
         />
+
+        {error && <p className="text-red-400 text-sm">{error}</p>}
+        {success && (
+          <p className="text-green-400 text-sm">
+            Contraseña actualizada correctamente
+          </p>
+        )}
+
         <div className="flex justify-end gap-4">
-          <ActionButton label="Cancel" variant="secondary" onClick={onCancel} />
-          <ActionButton label="Update" type="submit" variant="primary" />
+          <ActionButton
+            label="Cancel"
+            variant="secondary"
+            onClick={onCancel}
+          />
+          <ActionButton
+            label="Update"
+            type="submit"
+            variant="primary"
+          />
         </div>
       </form>
     </div>

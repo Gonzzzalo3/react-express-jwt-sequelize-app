@@ -63,30 +63,53 @@ export async function deleteUser(req, res) {
 
 export async function changePassword(req, res) {
   try {
-    const user = await User.findByPk(req.user.id);
-
-    if (!user) {
-      return res.status(404).json({ error: "Usuario no encontrado" });
+    // 1) Validar que venga body
+    if (!req.body) {
+      return res.status(400).json({ error: "Petición sin datos" });
     }
 
     const { currentPassword, newPassword } = req.body;
 
-    const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
-
-    if (!isMatch) {
-      return res.status(401).json({ error: "Contraseña incorrecta" });
+    // 2) Campos obligatorios
+    if (!currentPassword || !newPassword) {
+      return res
+        .status(400)
+        .json({ error: "Debes enviar currentPassword y newPassword" });
     }
 
-    const newPassword_hash = await bcrypt.hash(newPassword, 10);
+    // 3) Usuario autenticado
+    if (!req.user?.id) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
 
-    user.password_hash = newPassword_hash;
-    user.save();
+    // 4) Buscar usuario
+    const user = await User.findByPk(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: "Usuario no encontrado" });
+    }
+
+    // 5) Verificar hash existente
+    if (!user.password_hash) {
+      return res
+        .status(400)
+        .json({ error: "Usuario sin contraseña registrada" });
+    }
+
+    // 6) Comparar contraseña actual
+    const match = await bcrypt.compare(currentPassword, user.password_hash);
+    if (!match) {
+      return res.status(401).json({ error: "Contraseña actual incorrecta" });
+    }
+
+    // 7) Hashear y guardar nueva contraseña
+    user.password_hash = await bcrypt.hash(newPassword, 10);
+    await user.save();
 
     return res
       .status(200)
       .json({ message: "Contraseña actualizada correctamente" });
-  } catch (error) {
-    console.error(error);
+  } catch (err) {
+    console.error("❌ changePassword error:", err);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   getProfile,
   updateProfile,
@@ -14,13 +15,13 @@ import ChangePasswordModal from "../../components/user/ChangePasswordModal";
 import DeleteAccountSection from "../../components/user/DeleteAccountSection";
 
 function ConfigurationPage() {
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [editingField, setEditingField] = useState(null);
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // 🔄 Obtener datos reales del usuario
   useEffect(() => {
     getProfile()
       .then(({ data }) => setUser(data))
@@ -31,45 +32,40 @@ function ConfigurationPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // 🧩 Guardar campo editado
-  const handleSaveField = async (field, value) => {
+  const handleSaveField = async (updatedUser) => {
     try {
-      const updatedFields = { [field]: value };
-      const res = await updateProfile(updatedFields);
+      const res = await updateProfile(updatedUser);
       setUser(res.data.user);
       setEditingField(null);
     } catch (err) {
       console.error("Error al actualizar campo:", err);
-      alert("No se pudo guardar el cambio.");
+      alert(err.response?.data?.error || "No se pudo guardar el cambio.");
     }
   };
 
-  // 🔐 Cambiar contraseña
   const handlePasswordChange = async (currentPassword, newPassword) => {
-    try {
-      await changePassword(currentPassword, newPassword);
-      setShowPwd(false);
-      alert("Contraseña actualizada correctamente.");
-    } catch (err) {
-      console.error("Error al cambiar contraseña:", err);
-      alert(err.response?.data?.error || "No se pudo cambiar la contraseña.");
-    }
+    await changePassword(currentPassword, newPassword);
+    console.log("Contraseña actualizada");
   };
 
-  // 🗑️ Eliminar cuenta
   const handleDeleteAccount = async () => {
     if (!confirm("¿Estás seguro de que querés eliminar tu cuenta?")) return;
     try {
       await deleteAccount();
       alert("Cuenta eliminada correctamente.");
-      // Redirigir al login o home
+      localStorage.removeItem("token");
+      navigate("/login");
     } catch (err) {
       console.error("Error al eliminar cuenta:", err);
       alert("No se pudo eliminar la cuenta.");
     }
   };
 
-  // 🌀 Loading
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    navigate("/login");
+  };
+
   if (loading) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-black text-white">
@@ -78,7 +74,6 @@ function ConfigurationPage() {
     );
   }
 
-  // ❌ Error
   if (error || !user) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-black text-white">
@@ -92,29 +87,35 @@ function ConfigurationPage() {
       <HomeHeader />
 
       <div className="w-full max-w-6xl mx-auto px-8 py-10 space-y-10">
-        {/* ► Panel superior */}
         <ProfileOverview
           user={user}
           onEditField={(f) => setEditingField(f)}
           onChangePwd={() => setShowPwd(true)}
         />
 
-        {/* ► Sección Your info */}
         <section className="space-y-6">
           <h2 className="text-2xl font-semibold">Your Info</h2>
           <InfoGrid user={user} onEditField={(f) => setEditingField(f)} />
         </section>
 
-        {/* ► Sección Eliminar cuenta */}
         <section>
           <DeleteAccountSection onDelete={handleDeleteAccount} />
         </section>
 
-        {/* ► Modales */}
+        <section className="pt-6">
+          <button
+            onClick={handleLogout}
+            className="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-700 transition"
+          >
+            Cerrar sesión
+          </button>
+        </section>
+
         {editingField && (
           <EditFieldModal
             field={editingField}
             value={user[editingField]}
+            user={user} // 👈 enviamos el perfil completo
             onCancel={() => setEditingField(null)}
             onSave={handleSaveField}
           />

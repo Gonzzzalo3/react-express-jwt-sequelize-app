@@ -1,15 +1,13 @@
-import { useState } from "react";
-
-function QuantityController({ price, onTotalChange }) {
-  const [qty, setQty] = useState(1);
-
-  const updateQty = (newQty) => {
-    setQty(newQty);
-    onTotalChange(newQty * price);
+// src/components/Orders/CreateOrder/QuantityController.jsx
+function QuantityController({ quantity, onQuantityChange }) {
+  const decrease = () => {
+    const newQty = Math.max(1, quantity - 1);
+    onQuantityChange(newQty);
   };
 
-  const increase = () => updateQty(qty + 1);
-  const decrease = () => updateQty(Math.max(1, qty - 1));
+  const increase = () => {
+    onQuantityChange(quantity + 1);
+  };
 
   return (
     <div className="flex items-center gap-2 mt-2">
@@ -20,7 +18,7 @@ function QuantityController({ price, onTotalChange }) {
         –
       </button>
       <span className="text-base text-gray-900 dark:text-white font-medium">
-        {qty}
+        {quantity}
       </span>
       <button
         onClick={increase}
