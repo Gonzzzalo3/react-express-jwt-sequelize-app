@@ -7,6 +7,7 @@ import OrderSummaryHeader from "../../components/Orders/historyDetail/OrderSumma
 import OrderProductList from "../../components/Orders/historyDetail/OrderProductList";
 import OrderInfoSummaryBox from "../../components/Orders/historyDetail/OrderInfoSummaryBox";
 import Divider from "../../components/Divider/Divider";
+import CancelOrderButton from "../../components/buttons/CancelOrderButton";
 
 export default function OrderDetailPage() {
   const { id } = useParams();
@@ -96,6 +97,15 @@ export default function OrderDetailPage() {
           date={order.created_at}
           status={order.status}
         />
+
+        {order.status === "pendiente" && (
+          <div className="mt-4 text-left">
+            <CancelOrderButton
+              orderId={order.id}
+              onCancel={(updatedOrder) => setOrder(updatedOrder)}
+            />
+          </div>
+        )}
 
         <Divider />
 

@@ -7,3 +7,7 @@ export const getAllUserOrders = async () => {
 export const getOrderDetails = async (id) => {
     return await axiosInstance.get(`/orders/order-detail/${id}`);
 }
+
+export const cancelOrder = async (id) => {
+    return await axiosInstance.put(`/orders/cancel-order/${id}`);
+}
