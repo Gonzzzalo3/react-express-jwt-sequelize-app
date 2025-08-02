@@ -1,9 +1,14 @@
+// CartFormPage.jsx
 import { useState } from "react";
+import { useCart } from "../../contexts/CartContext";
 import HomeHeader from "../../components/HomeHeader/HomeHeader";
 import InputField from "../../components/inputs/InputField";
 import ActionButton from "../../components/buttons/ActionButton";
+import { createOrder } from "../../services/historyService";
 
 function CartFormPage() {
+  const { cart, total, clearCart } = useCart();
+
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     direccion: "",
@@ -16,6 +21,8 @@ function CartFormPage() {
       expiracion: "",
     },
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -28,42 +35,96 @@ function CartFormPage() {
     }));
   };
 
+  const handleConfirm = async () => {
+    setError(null);
+
+    // Validaciones simples
+    if (!form.direccion.trim()) {
+      setError("Indica tu dirección de entrega.");
+      setStep(1);
+      return;
+    }
+    if (!form.metodo) {
+      setError("Selecciona un método de pago.");
+      setStep(2);
+      return;
+    }
+    if (form.metodo === "tarjeta") {
+      const { numero, titular, cvv, expiracion } = form.tarjeta;
+      if (!numero || !titular || !cvv || !expiracion) {
+        setError("Completa los datos de tu tarjeta.");
+        return;
+      }
+    }
+    if (cart.length === 0) {
+      setError("Tu carrito está vacío.");
+      setStep(1);
+      return;
+    }
+
+    // Armar payload según tu backend
+    const payload = {
+      delivery_address: form.direccion,
+      payment_method: form.metodo,
+      additional_details: form.detalles,
+      items: cart.map((dish) => ({
+        menu_item_id: dish.id,
+        quantity: dish.quantity || 1,
+      })),
+    };
+
+    try {
+      setLoading(true);
+      const data = await createOrder(payload);
+      console.log("Orden creada:", data);
+      clearCart();
+      setStep(4); // mostrar confirmación
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Error al crear la orden.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-orange-50 dark:bg-gray-900">
       <HomeHeader />
-      <div className="mt-5">
-        {/* Dirección de entrega */}
+      <div className="mt-5 max-w-xl mx-auto space-y-4">
+        {error && (
+          <p className="text-red-500 text-sm">{error}</p>
+        )}
+
+        {/* Paso 1: Dirección */}
         {step === 1 && (
-          <section className="max-w-xl mx-auto space-y-4">
+          <>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
               Dirección de entrega
             </h2>
-
             <InputField
               label="Dirección"
               name="direccion"
               value={form.direccion}
               onChange={(e) => handleChange("direccion", e.target.value)}
             />
-
             <InputField
               label="Detalles adicionales"
               name="detalles"
               value={form.detalles}
               onChange={(e) => handleChange("detalles", e.target.value)}
             />
-
-            <ActionButton label="Siguiente" onClick={() => setStep(2)} />
-          </section>
+            <div className="flex justify-end">
+              <ActionButton label="Siguiente" onClick={() => setStep(2)} disabled={loading}/>
+            </div>
+          </>
         )}
 
-        {/* Método de pago */}
+        {/* Paso 2: Pago */}
         {step === 2 && (
-          <section className="max-w-xl mx-auto space-y-4">
+          <>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
               Método de pago
             </h2>
-
             <div className="flex gap-4">
               {["tarjeta", "efectivo", "yape"].map((method) => (
                 <ActionButton
@@ -71,13 +132,12 @@ function CartFormPage() {
                   label={method.charAt(0).toUpperCase() + method.slice(1)}
                   variant={form.metodo === method ? "success" : "secondary"}
                   onClick={() => handleChange("metodo", method)}
+                  disabled={loading}
                 />
               ))}
             </div>
-
-            {/* Campos de tarjeta */}
             {form.metodo === "tarjeta" && (
-              <div className="space-y-4">
+              <div className="space-y-4 mt-4">
                 <InputField
                   label="Número de tarjeta"
                   name="numero"
@@ -87,7 +147,7 @@ function CartFormPage() {
                   }
                 />
                 <InputField
-                  label="Nombre del titular"
+                  label="Titular"
                   name="titular"
                   value={form.tarjeta.titular}
                   onChange={(e) =>
@@ -99,7 +159,9 @@ function CartFormPage() {
                     label="CVV"
                     name="cvv"
                     value={form.tarjeta.cvv}
-                    onChange={(e) => handleTarjetaChange("cvv", e.target.value)}
+                    onChange={(e) =>
+                      handleTarjetaChange("cvv", e.target.value)
+                    }
                     className="w-1/2"
                   />
                   <InputField
@@ -115,29 +177,28 @@ function CartFormPage() {
                 </div>
               </div>
             )}
-
-            {/* Yape QR */}
-            {form.metodo === "yape" && (
-              <div className="flex items-center justify-center bg-white dark:bg-gray-800 border rounded-lg py-6 shadow">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Yape_logo.svg/512px-Yape_logo.svg.png"
-                  alt="QR Yape"
-                  className="h-24"
-                />
-              </div>
-            )}
-
-            <ActionButton label="Siguiente" onClick={() => setStep(3)} />
-          </section>
+            <div className="flex justify-between">
+              <ActionButton
+                label="Atrás"
+                variant="secondary"
+                onClick={() => setStep(1)}
+                disabled={loading}
+              />
+              <ActionButton
+                label="Siguiente"
+                onClick={() => setStep(3)}
+                disabled={loading}
+              />
+            </div>
+          </>
         )}
 
-        {/* Resumen del pedido */}
+        {/* Paso 3: Resumen */}
         {step === 3 && (
-          <section className="max-w-xl mx-auto space-y-4">
+          <>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
               Resumen
             </h2>
-
             <div className="text-sm text-gray-700 dark:text-gray-300 space-y-2">
               <p>
                 <strong>Dirección:</strong> {form.direccion}
@@ -146,7 +207,7 @@ function CartFormPage() {
                 <strong>Detalles:</strong> {form.detalles || "—"}
               </p>
               <p>
-                <strong>Método de pago:</strong> {form.metodo}
+                <strong>Método:</strong> {form.metodo}
               </p>
               {form.metodo === "tarjeta" && (
                 <>
@@ -159,19 +220,30 @@ function CartFormPage() {
                   </p>
                 </>
               )}
+              <p>
+                <strong>Total a pagar:</strong> S/. {total.toFixed(2)}
+              </p>
             </div>
-
-            <ActionButton
-              label="Confirmar pedido"
-              onClick={() => setStep(4)}
-              variant="success"
-            />
-          </section>
+            <div className="flex justify-between">
+              <ActionButton
+                label="Atrás"
+                variant="secondary"
+                onClick={() => setStep(2)}
+                disabled={loading}
+              />
+              <ActionButton
+                label="Confirmar pedido"
+                variant="success"
+                onClick={handleConfirm}
+                disabled={loading}
+              />
+            </div>
+          </>
         )}
 
-        {/* Confirmación final */}
+        {/* Paso 4: Confirmación */}
         {step === 4 && (
-          <section className="max-w-xl mx-auto text-center space-y-6">
+          <section className="text-center space-y-6">
             <h2 className="text-2xl font-bold text-green-600 dark:text-green-400">
               ¡Pedido confirmado!
             </h2>

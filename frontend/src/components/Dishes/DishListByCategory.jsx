@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getMenuByCategory } from "../../services/menuService";
 import DishCard from "./DishCard";
+import { motion } from "framer-motion";
+import { containerVariants, cardVariants } from "../../animations/motionVariants";
 
 function DishListByCategory() {
   const { name } = useParams();
@@ -34,21 +36,31 @@ function DishListByCategory() {
         {decodeURIComponent(name)}
       </h2>
 
-      <div className="flex flex-wrap gap-6 justify-center">
+      <motion.div
+        className="flex flex-wrap gap-6 justify-center"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         {dishes.length === 0 ? (
           <p className="text-gray-400">No hay platos en esta categoría.</p>
         ) : (
           dishes.map((dish) => (
-            <DishCard
+            <motion.div
               key={dish.id}
-              id={dish.id}
-              title={dish.name}
-              description={dish.description}
-              image={dish.image_url}
-            />
+              variants={cardVariants}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+            >
+              <DishCard
+                id={dish.id}
+                title={dish.name}
+                description={dish.description}
+                image={dish.image_url}
+              />
+            </motion.div>
           ))
         )}
-      </div>
+      </motion.div>
     </section>
   );
 }

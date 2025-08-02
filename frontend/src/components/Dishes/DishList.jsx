@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import { containerVariants, cardVariants } from "../../animations/motionVariants";
 import DishCard from "./DishCard";
 import { getMenuItems } from "../../services/menuService";
 import { useEffect, useState } from "react";
@@ -9,9 +11,7 @@ function DishList() {
 
   useEffect(() => {
     getMenuItems()
-      .then((res) => {
-        setDishes(res.data);
-      })
+      .then((res) => setDishes(res.data))
       .catch((error) => {
         console.error("Error al cargar menú:", error);
         setError("No se pudo cargar el menú");
@@ -28,21 +28,27 @@ function DishList() {
         Menú general
       </h2>
 
-      <div className="flex flex-wrap gap-6 justify-center">
-        {dishes.length === 0 ? (
-          <p className="text-gray-400">No hay platos disponibles.</p>
-        ) : (
-          dishes.map((dish) => (
+      <motion.div
+        className="flex flex-wrap gap-6 justify-center"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        {dishes.map((dish) => (
+          <motion.div
+            key={dish.id}
+            variants={cardVariants}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          >
             <DishCard
-              key={dish.id}
               id={dish.id}
               title={dish.name}
               description={dish.description}
               image={dish.image_url}
             />
-          ))
-        )}
-      </div>
+          </motion.div>
+        ))}
+      </motion.div>
     </section>
   );
 }

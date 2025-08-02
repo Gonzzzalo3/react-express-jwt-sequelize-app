@@ -170,6 +170,9 @@ export async function verifyAccount(req, res) {
     const user_id = req.user.id;
     const user = await User.findByPk(user_id);
 
+    console.log("Código recibido:", code);
+    console.log("Código guardado:", user.verification_code);
+
     if (!user) {
       return res.status(404).json({ error: "Error, usuario no encontrado" });
     }
@@ -247,7 +250,7 @@ export async function requestPasswordReset(req, res) {
 
     return res
       .status(200)
-      .json({ error: "Código enviado a tu correo electrónico" });
+      .json({ message: "Código enviado a tu correo electrónico" });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Error interno en el servidor" });
@@ -287,5 +290,30 @@ export async function resetPassword(req, res) {
     return res
       .status(500)
       .json({ error: "Error al restablecer la contraseña." });
+  }
+}
+
+export async function verifyResetCode(req, res) {
+  try {
+    const { email, code } = req.body;
+
+    if (!email || !code) {
+      return res.status(400).json({ error: "Email y código son requeridos." });
+    }
+
+    const user = await User.findOne({ where: { email } });
+    if (!user || !user.password_reset_code) {
+      return res.status(404).json({ error: "Usuario no válido o sin código activo." });
+    }
+
+    const isMatch = await bcrypt.compare(code, user.password_reset_code);
+    if (!isMatch) {
+      return res.status(400).json({ error: "Código incorrecto." });
+    }
+
+    return res.status(200).json({ message: "Código verificado correctamente." });
+  } catch (error) {
+    console.error("Error en verifyResetCode:", error);
+    return res.status(500).json({ error: "Error al verificar el código." });
   }
 }

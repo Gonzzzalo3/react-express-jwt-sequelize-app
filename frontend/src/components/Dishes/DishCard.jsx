@@ -5,23 +5,23 @@ function DishCard({ id, title, description, image }) {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-[#404040] rounded-lg shadow-md w-72 overflow-hidden">
+    <div className="bg-[#404040] rounded-lg shadow-md w-72 overflow-hidden flex flex-col">
       <img src={image} alt={title} className="w-full h-40 object-cover" />
 
-      <div className="p-4 space-y-2">
-        {/* Nombre del plato */}
-        <h2 className="text-white text-xl font-bold">{title}</h2>
+      <div className="flex flex-col justify-between flex-grow p-4">
+        <div>
+          <h2 className="text-white text-xl font-bold">{title}</h2>
+          <p className="text-gray-200 text-sm mt-1">{description}</p>
+        </div>
 
-        {/* Descripción */}
-        <p className="text-gray-200 text-sm">{description}</p>
-
-        {/* Botón de detalles */}
-        <ActionButton
-          label="Detalles"
-          variant="primary"
-          onClick={() => navigate(`/menu/${id}`)}
-          className="w-auto mt-2"
-        />
+        <div className="mt-4">
+          <ActionButton
+            label="Detalles"
+            variant="primary"
+            onClick={() => navigate(`/menu/${id}`)}
+            className="w-auto cursor-pointer"
+          />
+        </div>
       </div>
     </div>
   );
