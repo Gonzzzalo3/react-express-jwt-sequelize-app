@@ -1,13 +1,17 @@
-// DishDetailLayout.jsx
 import { useState } from "react";
 import DishImage from "./DishImage";
 import DishTitle from "./DishTitle";
 import DishDescription from "./DishDescription";
 import DishQuantitySelector from "./DishQuantitySelector";
 import AddToCartButton from "./AddToCartButton";
+import Divider from "../../Divider/Divider";
 
 function DishDetailLayout({ dish }) {
   const [quantity, setQuantity] = useState(1);
+
+  const handleAddToCart = () => {
+    alert("¡Pedido añadido al carrito!");
+  };
 
   if (!dish || !dish.image_url || !dish.name) {
     return (
@@ -21,18 +25,34 @@ function DishDetailLayout({ dish }) {
     <section className="flex flex-col md:flex-row gap-10 p-6">
       <DishImage src={dish.image_url} alt={dish.name} />
 
-      <div className="flex-1 flex flex-col justify-center">
-        <DishTitle name={dish.name} />
+      <div className="flex-1 flex flex-col justify-center space-y-4">
+        <div>
+          <DishTitle name={dish.name} />
+          <p className="text-lg font-semibold text-orange-600 dark:text-orange-400 mt-1">
+            S/.{" "}
+            {typeof dish.price === "number"
+              ? dish.price.toFixed(2)
+              : Number(dish.price || 0).toFixed(2)}
+          </p>
+        </div>
+
+        <Divider />
+
         <DishDescription text={dish.description} />
 
-        {/* 1) Pasamos quantity y el setter */}
+        <Divider />
+
         <DishQuantitySelector
           quantity={quantity}
           onQuantityChange={setQuantity}
         />
 
-        {/* 2) Pasamos quantity al botón */}
-        <AddToCartButton dish={dish} quantity={quantity} />
+        <AddToCartButton
+          dish={dish}
+          quantity={quantity}
+          className="cursor-pointer"
+          onClick={handleAddToCart}
+        />
       </div>
     </section>
   );

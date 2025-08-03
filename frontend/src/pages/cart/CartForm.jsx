@@ -1,10 +1,10 @@
-// CartFormPage.jsx
 import { useState } from "react";
 import { useCart } from "../../contexts/CartContext";
 import HomeHeader from "../../components/HomeHeader/HomeHeader";
 import InputField from "../../components/inputs/InputField";
 import ActionButton from "../../components/buttons/ActionButton";
 import { createOrder } from "../../services/historyService";
+import Footer from "../../components/HomeHeader/Footer";
 
 function CartFormPage() {
   const { cart, total, clearCart } = useCart();
@@ -13,7 +13,7 @@ function CartFormPage() {
   const [form, setForm] = useState({
     direccion: "",
     detalles: "",
-    metodo: "",
+    metodo: "tarjeta",
     tarjeta: {
       numero: "",
       titular: "",
@@ -38,7 +38,6 @@ function CartFormPage() {
   const handleConfirm = async () => {
     setError(null);
 
-    // Validaciones simples
     if (!form.direccion.trim()) {
       setError("Indica tu dirección de entrega.");
       setStep(1);
@@ -62,7 +61,6 @@ function CartFormPage() {
       return;
     }
 
-    // Armar payload según tu backend
     const payload = {
       delivery_address: form.direccion,
       payment_method: form.metodo,
@@ -78,7 +76,7 @@ function CartFormPage() {
       const data = await createOrder(payload);
       console.log("Orden creada:", data);
       clearCart();
-      setStep(4); // mostrar confirmación
+      setStep(4);
     } catch (err) {
       console.error(err);
       setError(err.message || "Error al crear la orden.");
@@ -91,9 +89,7 @@ function CartFormPage() {
     <main className="min-h-screen bg-orange-50 dark:bg-gray-900">
       <HomeHeader />
       <div className="mt-5 max-w-xl mx-auto space-y-4">
-        {error && (
-          <p className="text-red-500 text-sm">{error}</p>
-        )}
+        {error && <p className="text-red-500 text-sm">{error}</p>}
 
         {/* Paso 1: Dirección */}
         {step === 1 && (
@@ -114,7 +110,11 @@ function CartFormPage() {
               onChange={(e) => handleChange("detalles", e.target.value)}
             />
             <div className="flex justify-end">
-              <ActionButton label="Siguiente" onClick={() => setStep(2)} disabled={loading}/>
+              <ActionButton
+                label="Siguiente"
+                onClick={() => setStep(2)}
+                disabled={loading}
+              />
             </div>
           </>
         )}
@@ -125,6 +125,10 @@ function CartFormPage() {
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
               Método de pago
             </h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+              Puedes ingresar cualquier dato, son referenciales únicamente.
+            </p>
+
             <div className="flex gap-4">
               {["tarjeta", "efectivo", "yape"].map((method) => (
                 <ActionButton
@@ -136,48 +140,71 @@ function CartFormPage() {
                 />
               ))}
             </div>
-            {form.metodo === "tarjeta" && (
-              <div className="space-y-4 mt-4">
-                <InputField
-                  label="Número de tarjeta"
-                  name="numero"
-                  value={form.tarjeta.numero}
-                  onChange={(e) =>
-                    handleTarjetaChange("numero", e.target.value)
-                  }
-                />
-                <InputField
-                  label="Titular"
-                  name="titular"
-                  value={form.tarjeta.titular}
-                  onChange={(e) =>
-                    handleTarjetaChange("titular", e.target.value)
-                  }
-                />
-                <div className="flex gap-4">
+
+            {/* Campos de tarjeta */}
+            <div
+              className={`space-y-4 mt-4 transition-opacity duration-300 ${
+                form.metodo === "efectivo" ? "opacity-50 pointer-events-none" : ""
+              }`}
+            >
+              {form.metodo === "tarjeta" && (
+                <>
                   <InputField
-                    label="CVV"
-                    name="cvv"
-                    value={form.tarjeta.cvv}
+                    label="Número de tarjeta"
+                    name="numero"
+                    value={form.tarjeta.numero}
                     onChange={(e) =>
-                      handleTarjetaChange("cvv", e.target.value)
+                      handleTarjetaChange("numero", e.target.value)
                     }
-                    className="w-1/2"
                   />
                   <InputField
-                    label="Expiración"
-                    name="expiracion"
-                    value={form.tarjeta.expiracion}
+                    label="Titular"
+                    name="titular"
+                    value={form.tarjeta.titular}
                     onChange={(e) =>
-                      handleTarjetaChange("expiracion", e.target.value)
+                      handleTarjetaChange("titular", e.target.value)
                     }
-                    className="w-1/2"
-                    placeholder="MM/AA"
                   />
-                </div>
+                  <div className="flex gap-4">
+                    <InputField
+                      label="CVV"
+                      name="cvv"
+                      value={form.tarjeta.cvv}
+                      onChange={(e) =>
+                        handleTarjetaChange("cvv", e.target.value)
+                      }
+                      className="w-1/2"
+                    />
+                    <InputField
+                      label="Expiración"
+                      name="expiracion"
+                      value={form.tarjeta.expiracion}
+                      onChange={(e) =>
+                        handleTarjetaChange("expiracion", e.target.value)
+                      }
+                      className="w-1/2"
+                      placeholder="MM/AA"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Imagen de Yape */}
+            {form.metodo === "yape" && (
+              <div className="mt-4 text-center">
+                <img
+                  src="/src/assets/yape.png"
+                  alt="Pago con Yape"
+                  className="w-40 mx-auto rounded shadow"
+                />
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                  Escanea el código con tu app de Yape.
+                </p>
               </div>
             )}
-            <div className="flex justify-between">
+
+            <div className="flex justify-between mt-6">
               <ActionButton
                 label="Atrás"
                 variant="secondary"
@@ -224,7 +251,7 @@ function CartFormPage() {
                 <strong>Total a pagar:</strong> S/. {total.toFixed(2)}
               </p>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between mt-6">
               <ActionButton
                 label="Atrás"
                 variant="secondary"

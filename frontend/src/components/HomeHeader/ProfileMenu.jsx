@@ -32,7 +32,7 @@ function ProfileMenu() {
       <button
         onClick={() => setOpen(!open)}
         aria-label="Abrir menú de perfil"
-        className="flex items-center justify-center w-14 h-14 rounded-full bg-[#AAF0D1] hover:bg-[#9BEAC3] text-gray-900 dark:text-white shadow-sm transition-colors"
+        className="flex items-center justify-center w-14 h-14 rounded-full bg-[#AAF0D1] hover:bg-[#9BEAC3] text-gray-900 dark:text-white shadow-sm transition-colors cursor-pointer"
       >
         <UserIcon className="w-8 h-8" />
       </button>
@@ -57,7 +57,7 @@ function ProfileMenu() {
           <Divider />
           <button
             onClick={handleLogout}
-            className="w-full text-left px-4 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900 transition-colors"
+            className="w-full text-left px-4 py-1.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900 transition-colors cursor-pointer"
           >
             🔓 Cerrar sesión
           </button>

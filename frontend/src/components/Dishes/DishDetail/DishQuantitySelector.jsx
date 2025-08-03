@@ -7,7 +7,7 @@ function DishQuantitySelector({ quantity, onQuantityChange }) {
     <div className="flex items-center gap-4 mt-6">
       <button
         onClick={decrease}
-        className="px-4 py-2 rounded-full bg-[#70C0FF] hover:bg-[#57B2FF] text-white font-bold text-lg shadow-sm transition"
+        className="px-4 py-2 rounded-full bg-[#70C0FF] hover:bg-[#57B2FF] text-white font-bold text-lg shadow-sm transition cursor-pointer"
       >
         –
       </button>
@@ -16,7 +16,7 @@ function DishQuantitySelector({ quantity, onQuantityChange }) {
       </span>
       <button
         onClick={increase}
-        className="px-4 py-2 rounded-full bg-[#70C0FF] hover:bg-[#57B2FF] text-white font-bold text-lg shadow-sm transition"
+        className="px-4 py-2 rounded-full bg-[#70C0FF] hover:bg-[#57B2FF] text-white font-bold text-lg shadow-sm transition cursor-pointer"
       >
         +
       </button>

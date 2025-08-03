@@ -6,9 +6,8 @@ import DishTotal from "./DishTotal";
 
 function CartItemCard({ dish, onQuantityChange, onRemove }) {
   // forzamos price a número
-  const price = typeof dish.price === "number"
-    ? dish.price
-    : parseFloat(dish.price) || 0;
+  const price =
+    typeof dish.price === "number" ? dish.price : parseFloat(dish.price) || 0;
 
   // cantidad actual del contexto
   const qty = dish.quantity ?? 1;
@@ -21,7 +20,8 @@ function CartItemCard({ dish, onQuantityChange, onRemove }) {
       <button
         onClick={onRemove}
         aria-label={`Eliminar ${dish.name} del carrito`}
-        className="absolute top-2 right-2 text-red-500 hover:text-red-700 focus:outline-none"
+        className="absolute top-2 right-2 text-red-500 hover:text-red-700 focus:outline-none cursor-pointer transition-transform hover:scale-110"
+
       >
         🗑️
       </button>

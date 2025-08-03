@@ -2,13 +2,17 @@
 import { useCart } from "../../../contexts/CartContext.jsx";
 import ActionButton from "../../buttons/ActionButton.jsx";
 
-function AddToCartButton({ dish, quantity = 1 }) {
+function AddToCartButton({ dish, quantity = 1, onClick }) {
   const { addItem } = useCart();
 
   const handleClick = () => {
     const itemToAdd = { ...dish, quantity };
     console.log("Item que añado al carrito:", itemToAdd);
     addItem(itemToAdd);
+
+    if (onClick) {
+      onClick(); // ← ejecuta el callback externo
+    }
   };
 
   return (

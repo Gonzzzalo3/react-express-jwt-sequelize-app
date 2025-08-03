@@ -28,12 +28,21 @@ export async function editUser(req, res) {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
-    const { name, last_name, username, email } = req.body;
+    const {
+      name,
+      last_name,
+      username,
+      email,
+      gender,       
+      birthdate    
+    } = req.body;
 
-    user.name = name;
-    user.last_name = last_name;
-    user.username = username;
-    user.email = email;
+    if (name !== undefined) user.name = name;
+    if (last_name !== undefined) user.last_name = last_name;
+    if (username !== undefined) user.username = username;
+    if (email !== undefined) user.email = email;
+    if (gender !== undefined) user.gender = gender;
+    if (birthdate !== undefined) user.birthdate = birthdate;
 
     await user.save();
 

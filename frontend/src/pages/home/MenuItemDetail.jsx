@@ -3,6 +3,7 @@ import DishDetailLayout from "../../components/Dishes/DishDetail/DishDetailLayou
 import HomeHeader from "../../components/HomeHeader/HomeHeader";
 import { useEffect, useState } from "react";
 import { getMenuItemDetail } from "../../services/menuService";
+import Footer from "../../components/HomeHeader/Footer";
 
 function MenuItemDetailPage() {
   const { id } = useParams();
@@ -30,6 +31,7 @@ function MenuItemDetailPage() {
     <main className="min-h-screen bg-orange-50 dark:bg-gray-900">
       <HomeHeader />
       <DishDetailLayout dish={dish} />
+      <Footer />
     </main>
   );
 }

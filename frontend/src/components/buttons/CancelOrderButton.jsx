@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { cancelOrder } from "../../services/historyService";
+import { FaTimesCircle } from "react-icons/fa";
 
 function CancelOrderButton({ orderId, onCancel }) {
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
   const handleClick = async () => {
     const confirmCancel = confirm("¿Estás seguro de que querés cancelar este pedido?");
@@ -13,7 +14,7 @@ function CancelOrderButton({ orderId, onCancel }) {
     setLoading(true);
     try {
       const res = await cancelOrder(orderId);
-      onCancel?.(res.data.order); 
+      onCancel?.(res.data.order);
       alert("Pedido cancelado correctamente.");
       navigate("/history");
     } catch (err) {
@@ -28,11 +29,12 @@ function CancelOrderButton({ orderId, onCancel }) {
     <button
       onClick={handleClick}
       disabled={loading}
-      className={`bg-red-600 text-white px-4 py-2 rounded transition shadow-sm hover:bg-red-700 ${
-        loading ? "opacity-50 cursor-not-allowed" : ""
-      }`}
+      className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition
+        ${loading ? "bg-red-400 cursor-not-allowed opacity-60" : "bg-red-600 hover:bg-red-700"}
+        text-white shadow-sm`}
     >
-      {loading ? "Cancelando..." : "Cancelar pedido"}
+      <FaTimesCircle className="text-base" />
+      {loading ? "Cancelando…" : "Cancelar pedido"}
     </button>
   );
 }

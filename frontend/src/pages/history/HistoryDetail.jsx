@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import { getOrderDetails } from "../../services/historyService";
 
+import { fadeUp, staggerContainer } from "../../animations/motionVariants";
 import HomeHeader from "../../components/HomeHeader/HomeHeader";
 import OrderSummaryHeader from "../../components/Orders/historyDetail/OrderSummaryHeader";
 import OrderProductList from "../../components/Orders/historyDetail/OrderProductList";
 import OrderInfoSummaryBox from "../../components/Orders/historyDetail/OrderInfoSummaryBox";
 import Divider from "../../components/Divider/Divider";
 import CancelOrderButton from "../../components/buttons/CancelOrderButton";
+import Footer from "../../components/HomeHeader/Footer";
 
 export default function OrderDetailPage() {
   const { id } = useParams();
@@ -84,32 +87,44 @@ export default function OrderDetailPage() {
     masked:
       order.payment_method === "tarjeta" && order.card_last4
         ? `xxxx.xxxx.xxxx.${order.card_last4}`
-        : null,
+        : "—",
   };
 
   return (
     <main className="min-h-screen bg-orange-50 dark:bg-gray-900">
       <HomeHeader />
 
-      <div className="max-w-[1100px] mx-auto p-6 space-y-6">
-        <OrderSummaryHeader
-          id={order.id}
-          date={order.created_at}
-          status={order.status}
-        />
+      <motion.div
+        className="max-w-[1100px] mx-auto p-6 space-y-6"
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={fadeUp}>
+          <OrderSummaryHeader
+            id={order.id}
+            date={order.created_at}
+            status={order.status}
+          />
+        </motion.div>
 
         {order.status === "pendiente" && (
-          <div className="mt-4 text-left">
+          <motion.div variants={fadeUp} className="text-left">
             <CancelOrderButton
               orderId={order.id}
               onCancel={(updatedOrder) => setOrder(updatedOrder)}
             />
-          </div>
+          </motion.div>
         )}
 
-        <Divider />
+        <motion.div variants={fadeUp}>
+          <Divider />
+        </motion.div>
 
-        <div className="mt-6 flex flex-col-reverse md:flex-row gap-10 items-start">
+        <motion.div
+          variants={fadeUp}
+          className="mt-6 flex flex-col-reverse md:flex-row gap-10 items-start"
+        >
           <section className="flex-1 space-y-4">
             {products.length === 0 ? (
               <p className="text-center text-gray-500 dark:text-gray-400">
@@ -127,8 +142,9 @@ export default function OrderDetailPage() {
             masked={payment.masked}
             total={totalPaid}
           />
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
+      <Footer/>
     </main>
   );
 }

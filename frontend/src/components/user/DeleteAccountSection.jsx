@@ -2,25 +2,25 @@ import { useState } from "react";
 import ActionButton from "../buttons/ActionButton";
 import ConfirmationModal from "./ConfirmationModal";
 
-function DeleteAccountSection() {
+function DeleteAccountSection({ onDelete }) {
   const [open, setOpen] = useState(false);
 
   const handleConfirm = () => {
     setOpen(false);
-    alert("Account deleted (simulado)");
+    onDelete(); // ← Ejecuta la lógica real
   };
 
   return (
     <>
       <ActionButton
-        label="Delete my account"
+        label="Eliminar mi cuenta"
         variant="danger"
         onClick={() => setOpen(true)}
       />
       {open && (
         <ConfirmationModal
-          title="Delete account?"
-          description="This action cannot be undone."
+          title="¿Eliminar cuenta?"
+          description="Esta acción no se puede deshacer."
           onCancel={() => setOpen(false)}
           onConfirm={handleConfirm}
         />

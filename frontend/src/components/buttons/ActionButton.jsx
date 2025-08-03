@@ -1,5 +1,5 @@
 function ActionButton({ label, variant = "primary", type = "button", onClick, className="" }) {
-  const base = "px-4 py-2 rounded font-semibold text-white transition-colors duration-200";
+  const base = "px-4 py-2 rounded font-semibold text-white transition-colors duration-200 cursor-pointer";
   const variants = {
     primary: "bg-[#FF934F] hover:bg-[#EC7C26]",
     secondary: "bg-gray-600 hover:bg-gray-700 dark:bg-gray-400 dark:hover:bg-gray-500",

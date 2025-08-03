@@ -12,6 +12,7 @@ import HistoryDetailPage from "./pages/history/historyDetail";
 import HomePage from "./pages/home/Home";
 import MenuItemDetailPage from "./pages/home/menuItemDetail";
 import MenuByCategoriesPage from "./pages/home/MenuItemByCategory";
+import SearchResultPage from "./pages/home/SearchResultPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage";
 import { CartProvider } from "./contexts/CartContext.jsx";
 
@@ -31,6 +32,8 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/menu/:id" element={<MenuItemDetailPage />} />
         <Route path="/menu/category/:name" element={<MenuByCategoriesPage />} />
+        <Route path="/buscar" element={<SearchResultPage />} />
+
 
         {/* Cart */}
         <Route path="/cart" element={<CartPage />} />
