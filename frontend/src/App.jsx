@@ -18,38 +18,38 @@ import { CartProvider } from "./contexts/CartContext.jsx";
 
 function App() {
   return (
+    // Proveedor de contexto para manejar el estado del carrito
     <CartProvider>
-    <Router>
-      <Routes>
-        {/* Auth */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/register-success" element={<RegisterSuccessPage />} />
-        <Route path="/forgot-password" element={<ForgotPass />} />
-        <Route path="/verification" element={<VerificationPage />} />
+      <Router>
+        <Routes>
+          {/* Rutas de autenticación */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register-success" element={<RegisterSuccessPage />} />
+          <Route path="/forgot-password" element={<ForgotPass />} />
+          <Route path="/verification" element={<VerificationPage />} />
 
-        {/* Home */}
-        <Route path="/" element={<HomePage />} />
-        <Route path="/menu/:id" element={<MenuItemDetailPage />} />
-        <Route path="/menu/category/:name" element={<MenuByCategoriesPage />} />
-        <Route path="/buscar" element={<SearchResultPage />} />
+          {/* Página principal y navegación por menú */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/menu/:id" element={<MenuItemDetailPage />} />
+          <Route path="/menu/category/:name" element={<MenuByCategoriesPage />} />
+          <Route path="/buscar" element={<SearchResultPage />} />
 
+          {/* Rutas relacionadas al carrito */}
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/cart/form" element={<CartFormPage />} />
 
-        {/* Cart */}
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/cart/form" element={<CartFormPage />} />
+          {/* Página de configuración del usuario */}
+          <Route path="/configuration" element={<ConfigurationPage />} />
 
-        {/* Configuración */}
-        <Route path="/configuration" element={<ConfigurationPage />} />
+          {/* Historial de pedidos y detalle de cada uno */}
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/history/:id" element={<HistoryDetailPage />} />
 
-        {/* Historial de pedidos */}
-        <Route path="/history" element={<HistoryPage />} />
-        <Route path="/history/:id" element={<HistoryDetailPage />} />
-
-        {/* Página no encontrada */}
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Router>
+          {/* Fallback para rutas no definidas */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Router>
     </CartProvider>
   );
 }

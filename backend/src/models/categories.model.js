@@ -1,20 +1,34 @@
 import { DataTypes, Sequelize } from "sequelize";
 import { connection } from "../config/db.js";
 
-const Category = connection.define("Category", {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
+/**
+ * Modelo Category
+ * Representa una categoría de productos en el sistema.
+ */
+const Category = connection.define(
+  "Category",
+  {
+    // Identificador único autoincremental
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+
+    // Nombre de la categoría (único y obligatorio)
+    name: {
+      type: DataTypes.STRING(100),
+      allowNull: false,
+      unique: true,
+    },
   },
-  name: {
-    type: DataTypes.STRING(100),
-    allowNull: false,
-    unique: true
-  }
-}, {
+  {
+    // Nombre explícito de la tabla en la base de datos
     tableName: "categories",
-    timestamps: false
-});
+
+    // Desactiva los campos `createdAt` y `updatedAt`
+    timestamps: false,
+  }
+);
 
 export default Category;

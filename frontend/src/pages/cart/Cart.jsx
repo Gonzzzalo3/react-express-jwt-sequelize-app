@@ -12,7 +12,7 @@ function CartPage() {
 
   const handleConfirm = () => {
     console.log("Confirmar pedido:", cart);
-    clearCart();
+    clearCart(); // Limpia el carrito después de confirmar
   };
 
   return (
@@ -25,6 +25,7 @@ function CartPage() {
         initial="hidden"
         animate="visible"
       >
+        {/* Título */}
         <motion.h2
           className="text-xl font-bold text-gray-900 dark:text-white"
           variants={fadeUp}
@@ -32,15 +33,17 @@ function CartPage() {
           Tu carrito
         </motion.h2>
 
+        {/* Separador visual */}
         <motion.div variants={fadeUp}>
           <Divider />
         </motion.div>
 
+        {/* Contenido principal: ítems + resumen */}
         <motion.div
           variants={fadeUp}
           className="mt-6 flex flex-col-reverse md:flex-row gap-10 items-start"
         >
-          {/* LISTADO DE ÍTEMS */}
+          {/* Listado de ítems */}
           <section className="flex-1 space-y-4">
             {cart.length === 0 ? (
               <p className="text-gray-600 dark:text-gray-300">
@@ -51,9 +54,7 @@ function CartPage() {
                 <motion.div key={dish.id ?? idx} variants={fadeUp}>
                   <CartItemCard
                     dish={dish}
-                    onQuantityChange={(qty) =>
-                      updateQuantity(dish.id, qty)
-                    }
+                    onQuantityChange={(qty) => updateQuantity(dish.id, qty)}
                     onRemove={() => removeItem(dish.id)}
                   />
                 </motion.div>
@@ -61,19 +62,17 @@ function CartPage() {
             )}
           </section>
 
-          {/* RESUMEN Y CONFIRMACIÓN */}
+          {/* Resumen y botón de confirmación */}
           <motion.div variants={fadeUp}>
             <CartSummaryBox
               total={total}
               items={cart}
               onConfirm={handleConfirm}
             />
-            
           </motion.div>
-         
         </motion.div>
-         
       </motion.div>
+
       <Footer />
     </main>
   );

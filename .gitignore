@@ -1,0 +1,43 @@
+# Node modules (ambos)
+**/node_modules/
+
+# Build output (React y posibles dist en backend)
+frontend/build/
+backend/dist/
+
+# Logs
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Environment variables
+**/.env
+**/.env.local
+**/.env.*.local
+
+# IDE/editor configs
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Coverage reports
+**/coverage/
+
+# Misc
+*.tgz
+*.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Temporary files
+*.swp
+*.tmp
+*.bak
+*.orig

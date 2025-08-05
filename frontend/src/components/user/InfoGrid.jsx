@@ -1,8 +1,7 @@
-// /components/user/InfoGrid.jsx
-
 import InfoCard from "./InfoCard";
 
 function InfoGrid({ user, onEditField }) {
+  // Lista de campos a mostrar
   const fields = [
     { key: "username", label: "Username", editable: true },
     { key: "email", label: "Email", editable: true },
@@ -12,7 +11,7 @@ function InfoGrid({ user, onEditField }) {
       key: "created_at",
       label: "Created at",
       editable: false,
-      format: (v) => new Date(v).toLocaleDateString(),
+      format: (v) => new Date(v).toLocaleDateString(), // Formato de fecha
     },
   ];
 

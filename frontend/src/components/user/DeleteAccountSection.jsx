@@ -5,18 +5,22 @@ import ConfirmationModal from "./ConfirmationModal";
 function DeleteAccountSection({ onDelete }) {
   const [open, setOpen] = useState(false);
 
+  // Maneja la confirmación del modal
   const handleConfirm = () => {
-    setOpen(false);
-    onDelete(); // ← Ejecuta la lógica real
+    setOpen(false);      // Cierra el modal
+    onDelete();          // Ejecuta la lógica de eliminación
   };
 
   return (
     <>
+      {/* Botón para iniciar la acción */}
       <ActionButton
         label="Eliminar mi cuenta"
         variant="danger"
         onClick={() => setOpen(true)}
       />
+
+      {/* Modal de confirmación */}
       {open && (
         <ConfirmationModal
           title="¿Eliminar cuenta?"

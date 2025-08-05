@@ -14,9 +14,9 @@ function LoginPage() {
     setStatus("");
 
     try {
-      const res = await loginUser(formData); 
+      const res = await loginUser(formData); // Llama al servicio de login
 
-      localStorage.setItem("token", res.token);
+      localStorage.setItem("token", res.token); // Guarda el token
 
       if (!res.is_verified) {
         setStatus("Tu cuenta aún no está verificada. Revisa tu correo.");
@@ -24,7 +24,7 @@ function LoginPage() {
         return;
       }
 
-      navigate("/"); 
+      navigate("/"); // Redirige al home
     } catch (err) {
       const msg = err?.response?.data?.error || "Credenciales inválidas";
       setError(msg);
@@ -41,12 +41,14 @@ function LoginPage() {
         <AuthHeader />
         <LoginForm onSubmit={handleLogin} />
 
+        {/* Mensaje de error */}
         {error && (
           <p className="text-sm text-red-500 bg-red-50 dark:bg-red-900/20 p-2 rounded">
             {error}
           </p>
         )}
 
+        {/* Mensaje de estado */}
         {status && (
           <p className="text-sm text-yellow-600 bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded">
             {status}

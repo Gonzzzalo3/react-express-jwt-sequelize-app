@@ -5,14 +5,17 @@ export async function getUser(req, res) {
   try {
     const userId = req.user.id;
 
+    // Busca al usuario por su ID, excluyendo campos sensibles
     const user = await User.findByPk(userId, {
       attributes: { exclude: ["password_hash", "verification_code"] },
     });
 
+    // Si no se encuentra, devuelve error
     if (!user) {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
+    // Devuelve los datos del perfil
     return res.status(200).json(user);
   } catch (error) {
     console.error("Error: " + error);
@@ -24,17 +27,19 @@ export async function editUser(req, res) {
   try {
     const user = await User.findByPk(req.user.id);
 
+    // Si no se encuentra, devuelve error
     if (!user) {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
+    // Actualiza solo los campos que fueron enviados
     const {
       name,
       last_name,
       username,
       email,
-      gender,       
-      birthdate    
+      gender,
+      birthdate,
     } = req.body;
 
     if (name !== undefined) user.name = name;
@@ -44,8 +49,10 @@ export async function editUser(req, res) {
     if (gender !== undefined) user.gender = gender;
     if (birthdate !== undefined) user.birthdate = birthdate;
 
+    // Guarda los cambios
     await user.save();
 
+    // Devuelve confirmación y datos actualizados
     return res.status(200).json({ message: "Perfil actualizado", user });
   } catch (error) {
     console.error(error);
@@ -57,68 +64,65 @@ export async function deleteUser(req, res) {
   try {
     const user = await User.findByPk(req.user.id);
 
+    // Si no se encuentra, devuelve error
     if (!user) {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
+    // Elimina el usuario de la base de datos
     await user.destroy();
 
-    return res.status(200).json({ message: "Cuenta eliminado correctamente" });
+    // Devuelve confirmación
+    return res.status(200).json({ message: "Cuenta eliminada correctamente" });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
 }
-
 export async function changePassword(req, res) {
   try {
-    // 1) Validar que venga body
+    // Verifica que el cuerpo de la petición exista
     if (!req.body) {
       return res.status(400).json({ error: "Petición sin datos" });
     }
 
     const { currentPassword, newPassword } = req.body;
 
-    // 2) Campos obligatorios
+    // Verifica que se hayan enviado ambos campos
     if (!currentPassword || !newPassword) {
-      return res
-        .status(400)
-        .json({ error: "Debes enviar currentPassword y newPassword" });
+      return res.status(400).json({ error: "Debes enviar currentPassword y newPassword" });
     }
 
-    // 3) Usuario autenticado
+    // Verifica que el usuario esté autenticado
     if (!req.user?.id) {
       return res.status(401).json({ error: "Usuario no autenticado" });
     }
 
-    // 4) Buscar usuario
+    // Busca al usuario por su ID
     const user = await User.findByPk(req.user.id);
     if (!user) {
       return res.status(404).json({ error: "Usuario no encontrado" });
     }
 
-    // 5) Verificar hash existente
+    // Verifica que tenga una contraseña registrada
     if (!user.password_hash) {
-      return res
-        .status(400)
-        .json({ error: "Usuario sin contraseña registrada" });
+      return res.status(400).json({ error: "Usuario sin contraseña registrada" });
     }
 
-    // 6) Comparar contraseña actual
+    // Compara la contraseña actual con la guardada
     const match = await bcrypt.compare(currentPassword, user.password_hash);
     if (!match) {
       return res.status(401).json({ error: "Contraseña actual incorrecta" });
     }
 
-    // 7) Hashear y guardar nueva contraseña
+    // Hashea y guarda la nueva contraseña
     user.password_hash = await bcrypt.hash(newPassword, 10);
     await user.save();
 
-    return res
-      .status(200)
-      .json({ message: "Contraseña actualizada correctamente" });
+    // Devuelve confirmación
+    return res.status(200).json({ message: "Contraseña actualizada correctamente" });
   } catch (err) {
-    console.error("❌ changePassword error:", err);
+    console.error("changePassword error:", err);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
 }

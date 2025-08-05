@@ -8,34 +8,45 @@ import categoryRoutes from "./routes/categories.routes.js";
 import orderRoutes from "./routes/orders.routes.js";
 import cors from "cors";
 
+// Carga variables de entorno desde .env
 dotenv.config();
+
 const app = express();
 const PORT = process.env.PORT;
 
-app.use(cors({
-  origin: "http://localhost:5173",
-  credentials: true,
-  allowedHeaders: ["Content-Type", "Authorization"],
-}));
+// Configuración de CORS para permitir solicitudes desde el frontend
+app.use(
+  cors({
+    origin: "http://localhost:5173", // origen permitido (frontend)
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
+// Middleware para parsear JSON en las solicitudes
 app.use(express.json());
+
+// Rutas principales agrupadas por funcionalidad
 app.use("/auth", authRoutes);
 app.use("/menu-items", menuRoutes);
 app.use("/user", userRoutes);
 app.use("/categories", categoryRoutes);
 app.use("/orders", orderRoutes);
 
+// Inicialización de la base de datos y del servidor
 (async () => {
   try {
-    //inicializar la base de datos
+    // Autenticación de la conexión con la base de datos
     await connection.authenticate();
+
+    // Sincronización de modelos con la base de datos
     await connection.sync();
+
     console.log("Base de datos conectada con éxito");
 
-    //inicializar el servidor
+    // Inicio del servidor en el puerto definido
     await app.listen(PORT);
     console.log("Servidor escuchando en el puerto: " + PORT);
-
   } catch (error) {
     console.log("Ocurrió un error: " + error.message);
   }
